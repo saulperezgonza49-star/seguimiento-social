@@ -17,5 +17,8 @@
     "@tailwindcss/vite": "^4.3.5",
     "astro": "^7.4.13",
     "tailwindcss": "^4.3.5"
+  },
+  "allowScripts": {
+    "esbuild@0.28.1": true
   }
 }

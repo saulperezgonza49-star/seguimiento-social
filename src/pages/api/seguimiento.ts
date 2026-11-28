@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
-
+export const prerender = false;
 export const GET: APIRoute = async ({ url }) => {
   const codigo = (url.searchParams.get('codigo') ?? '').trim().toUpperCase();
 

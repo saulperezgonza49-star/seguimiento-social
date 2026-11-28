@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 import { generarCodigoSeguimiento } from '../../lib/codigos';
-
+export const prerender = false;
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
@@ -54,8 +54,12 @@ export const POST: APIRoute = async ({ request }) => {
       .single();
 
     if (errorCaso || !casoCreado) {
+      console.error('Error insertando caso en Supabase:', errorCaso);
       return new Response(
-        JSON.stringify({ error: 'No se pudo registrar el reporte.' }),
+        JSON.stringify({
+          error: 'No se pudo registrar el reporte.',
+          detalle: errorCaso?.message ?? 'No se devolvió el registro creado.',
+        }),
         { status: 500, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -84,10 +88,13 @@ export const POST: APIRoute = async ({ request }) => {
       }),
       { status: 201, headers: { 'Content-Type': 'application/json' } }
     );
-  } catch {
-    return new Response(
-      JSON.stringify({ error: 'Formato de solicitud inválido.' }),
-      { status: 400, headers: { 'Content-Type': 'application/json' } }
-    );
-  }
-};
+  } catch (err) {
+  console.error('Error en POST /api/crear-caso:', err);
+  return new Response(
+    JSON.stringify({
+      error: 'No se pudo registrar el reporte.',
+      detalle: err instanceof Error ? err.message : String(err),
+    }),
+    { status: 500, headers: { 'Content-Type': 'application/json' } }
+  );
+}}
