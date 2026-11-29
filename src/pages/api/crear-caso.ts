@@ -1,7 +1,9 @@
 import type { APIRoute } from 'astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 import { generarCodigoSeguimiento } from '../../lib/codigos';
+
 export const prerender = false;
+
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
@@ -11,14 +13,14 @@ export const POST: APIRoute = async ({ request }) => {
 
     if (!categoria || !mensaje) {
       return new Response(
-        JSON.stringify({ error: 'La categoría y el mensaje son obligatorios.' }),
+        JSON.stringify({ ok: false, error: 'La categoría y el mensaje son obligatorios.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
     if (mensaje.length > 3000) {
       return new Response(
-        JSON.stringify({ error: 'El mensaje excede el límite de 3000 caracteres.' }),
+        JSON.stringify({ ok: false, error: 'El mensaje excede el límite de 3000 caracteres.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -54,12 +56,8 @@ export const POST: APIRoute = async ({ request }) => {
       .single();
 
     if (errorCaso || !casoCreado) {
-      console.error('Error insertando caso en Supabase:', errorCaso);
       return new Response(
-        JSON.stringify({
-          error: 'No se pudo registrar el reporte.',
-          detalle: errorCaso?.message ?? 'No se devolvió el registro creado.',
-        }),
+        JSON.stringify({ ok: false, error: 'No se pudo registrar el reporte.' }),
         { status: 500, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -75,7 +73,7 @@ export const POST: APIRoute = async ({ request }) => {
       // Revertir caso si falló el mensaje
       await supabaseAdmin.from('casos').delete().eq('id', casoCreado.id);
       return new Response(
-        JSON.stringify({ error: 'Error al guardar el contenido del reporte.' }),
+        JSON.stringify({ ok: false, error: 'Error al guardar el contenido del reporte.' }),
         { status: 500, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -88,13 +86,10 @@ export const POST: APIRoute = async ({ request }) => {
       }),
       { status: 201, headers: { 'Content-Type': 'application/json' } }
     );
-  } catch (err) {
-  console.error('Error en POST /api/crear-caso:', err);
-  return new Response(
-    JSON.stringify({
-      error: 'No se pudo registrar el reporte.',
-      detalle: err instanceof Error ? err.message : String(err),
-    }),
-    { status: 500, headers: { 'Content-Type': 'application/json' } }
-  );
-}}
+  } catch {
+    return new Response(
+      JSON.stringify({ ok: false, error: 'No se pudo registrar el reporte.' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } }
+    );
+  }
+};
