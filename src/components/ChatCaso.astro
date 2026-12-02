@@ -1,0 +1,30 @@
+---
+import { campo, etiqueta, btnPrimario } from './estilos';
+---
+
+<div id="chat-area" class="hidden mt-6 border-t border-[#d7dfdb] pt-5">
+  <div id="resumen-caso" class="mb-3 rounded-lg bg-[#f4f6f5] px-3.5 py-2 text-xs font-medium text-[#55635c] sm:text-sm"></div>
+
+  <div
+    id="lista-mensajes"
+    class="mb-5 flex max-h-96 flex-col gap-3 overflow-y-auto rounded-xl border border-[#e5ece8] bg-[#fafbfa] p-3.5"
+  >
+  </div>
+
+  <form id="form-enviar-mensaje" class="space-y-3">
+    <div>
+      <label for="nuevo-mensaje" class={etiqueta}>Escribir mensaje de seguimiento</label>
+      <textarea
+        id="nuevo-mensaje"
+        name="mensaje"
+        maxlength="3000"
+        placeholder="Escribe tu mensaje..."
+        required
+        class={`${campo} min-h-28 resize-y`}
+      ></textarea>
+    </div>
+    <button id="btn-enviar-mensaje" type="submit" class={`${btnPrimario} inline-flex w-full items-center justify-center px-5 py-2.5 text-sm sm:w-auto sm:text-base`}>
+      Enviar mensaje
+    </button>
+  </form>
+</div>

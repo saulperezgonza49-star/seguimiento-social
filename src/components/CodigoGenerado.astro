@@ -1,0 +1,20 @@
+---
+import { btnPrimario } from './estilos';
+---
+
+<div id="resultado-codigo" class="hidden mt-6 rounded-xl border border-[#b8d4c8] bg-[#eaf3ef] p-4 sm:p-5">
+  <p class="text-sm font-semibold text-[#1b2420]">
+    Reporte registrado. Guarda este código de seguimiento:
+  </p>
+  <div
+    id="codigo-generado"
+    class="my-2 inline-block rounded-lg border border-[#b8d4c8] bg-white px-3.5 py-1.5 font-mono text-xl font-bold tracking-wider text-[#1f5c4a]"
+  >
+  </div>
+  <p class="mb-3.5 text-xs text-[#55635c] sm:text-sm">
+    Con este código podrás volver a consultar el estado de tu caso y enviar mensajes.
+  </p>
+  <button id="btn-ir-seguimiento" type="button" class={`${btnPrimario} px-4 py-2 text-sm`}>
+    Abrir seguimiento con este código
+  </button>
+</div>

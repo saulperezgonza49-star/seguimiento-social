@@ -1,0 +1,27 @@
+---
+import { campo, etiqueta, btnPrimario } from './estilos';
+import Alerta from './Alerta.astro';
+import ChatCaso from './ChatCaso.astro';
+---
+
+<section id="panel-seguimiento" class="hidden rounded-2xl border border-[#d7dfdb] bg-white p-5 shadow-xs sm:p-7">
+  <form id="form-buscar-codigo" class="space-y-4">
+    <div>
+      <label for="codigo-input" class={etiqueta}>Código de seguimiento</label>
+      <input
+        id="codigo-input"
+        name="codigo"
+        type="text"
+        placeholder="Ej. BZN-ABCD-2345"
+        required
+        class={`${campo} font-mono uppercase placeholder:font-sans placeholder:normal-case`}
+      />
+    </div>
+    <button id="btn-buscar-codigo" type="submit" class={`${btnPrimario} inline-flex w-full items-center justify-center px-5 py-2.5 text-sm sm:w-auto sm:text-base`}>
+      Consultar caso
+    </button>
+  </form>
+
+  <Alerta id="error-seguimiento" />
+  <ChatCaso />
+</section>

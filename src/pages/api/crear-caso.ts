@@ -2,6 +2,8 @@ import type { APIRoute } from 'astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 import { generarCodigoSeguimiento } from '../../lib/codigos';
 
+export const prerender = false;
+
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.json();
@@ -11,14 +13,14 @@ export const POST: APIRoute = async ({ request }) => {
 
     if (!categoria || !mensaje) {
       return new Response(
-        JSON.stringify({ error: 'La categoría y el mensaje son obligatorios.' }),
+        JSON.stringify({ ok: false, error: 'La categoría y el mensaje son obligatorios.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
 
     if (mensaje.length > 3000) {
       return new Response(
-        JSON.stringify({ error: 'El mensaje excede el límite de 3000 caracteres.' }),
+        JSON.stringify({ ok: false, error: 'El mensaje excede el límite de 3000 caracteres.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -55,7 +57,7 @@ export const POST: APIRoute = async ({ request }) => {
 
     if (errorCaso || !casoCreado) {
       return new Response(
-        JSON.stringify({ error: 'No se pudo registrar el reporte.' }),
+        JSON.stringify({ ok: false, error: 'No se pudo registrar el reporte.' }),
         { status: 500, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -71,7 +73,7 @@ export const POST: APIRoute = async ({ request }) => {
       // Revertir caso si falló el mensaje
       await supabaseAdmin.from('casos').delete().eq('id', casoCreado.id);
       return new Response(
-        JSON.stringify({ error: 'Error al guardar el contenido del reporte.' }),
+        JSON.stringify({ ok: false, error: 'Error al guardar el contenido del reporte.' }),
         { status: 500, headers: { 'Content-Type': 'application/json' } }
       );
     }
@@ -86,8 +88,8 @@ export const POST: APIRoute = async ({ request }) => {
     );
   } catch {
     return new Response(
-      JSON.stringify({ error: 'Formato de solicitud inválido.' }),
-      { status: 400, headers: { 'Content-Type': 'application/json' } }
+      JSON.stringify({ ok: false, error: 'No se pudo registrar el reporte.' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } }
     );
   }
 };

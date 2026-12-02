@@ -1,6 +1,8 @@
 import type { APIRoute } from 'astro';
 import { getSupabaseAdmin } from '../../lib/supabase';
 
+export const prerender = false;
+
 export const GET: APIRoute = async ({ url }) => {
   const codigo = (url.searchParams.get('codigo') ?? '').trim().toUpperCase();
 
@@ -62,6 +64,13 @@ export const POST: APIRoute = async ({ request }) => {
     if (!codigo || !mensaje) {
       return new Response(
         JSON.stringify({ error: 'El código y el mensaje son obligatorios.' }),
+        { status: 400, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+
+    if (mensaje.length > 3000) {
+      return new Response(
+        JSON.stringify({ error: 'El mensaje excede el límite de 3000 caracteres.' }),
         { status: 400, headers: { 'Content-Type': 'application/json' } }
       );
     }
