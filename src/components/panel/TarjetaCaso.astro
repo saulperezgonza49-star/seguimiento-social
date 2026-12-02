@@ -1,0 +1,75 @@
+---
+// src/components/panel/TarjetaCaso.astro
+export interface CasoItem {
+  id: string;
+  codigo_seguimiento: string;
+  categoria: string;
+  estado: string;
+  orientador_id: string | null;
+  leido_por_alumno: boolean | null;
+  created_at: string;
+}
+
+interface Props {
+  caso: CasoItem;
+}
+
+const { caso } = Astro.props;
+
+const estadoStyles: Record<string, string> = {
+  nuevo: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+  en_proceso: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+  resuelto: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+};
+
+const etiquetasEstado: Record<string, string> = {
+  nuevo: 'Nuevo',
+  en_proceso: 'En proceso',
+  resuelto: 'Resuelto',
+};
+
+const badgeClass =
+  estadoStyles[caso.estado] ?? 'bg-slate-700/40 text-slate-300 border-slate-600';
+---
+
+<article
+  data-caso-card
+  data-caso-id={caso.id}
+  data-folio={caso.codigo_seguimiento.toLowerCase()}
+  data-categoria={caso.categoria}
+  data-estado={caso.estado}
+  data-orientador={caso.orientador_id ?? ''}
+  class="rounded-2xl border border-slate-800 bg-slate-900 p-4 sm:p-5 flex flex-col justify-between gap-4 hover:border-slate-700 transition"
+>
+  <div class="space-y-2.5">
+    <div class="flex items-center justify-between gap-2">
+      <span class="font-mono text-xs font-bold tracking-wide text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-2.5 py-1 rounded-lg">
+        #{caso.codigo_seguimiento}
+      </span>
+      <span
+        data-caso-estado-label
+        class:list={['rounded-full border px-2.5 py-0.5 text-xs font-medium', badgeClass]}
+      >
+        {etiquetasEstado[caso.estado] ?? caso.estado}
+      </span>
+    </div>
+
+    <div>
+      <p class="text-xs text-slate-400">Categoría</p>
+      <h3 class="text-base font-semibold text-white">{caso.categoria}</h3>
+    </div>
+
+    <div class="flex items-center justify-between text-xs text-slate-400 pt-1">
+      <span>{caso.orientador_id ? 'Asignado' : 'Sin asignar'}</span>
+      <span>{new Date(caso.created_at).toLocaleDateString('es-MX')}</span>
+    </div>
+  </div>
+
+  <button
+    type="button"
+    data-abrir-caso={caso.id}
+    class="w-full rounded-xl bg-indigo-600/90 hover:bg-indigo-600 text-white text-sm font-medium py-2 px-3 transition cursor-pointer"
+  >
+    Ver hilo y responder
+  </button>
+</article>

@@ -1,0 +1,73 @@
+---
+// src/components/panel/FiltrosPanel.astro
+interface Props {
+  categorias?: string[];
+}
+
+const { categorias = [] } = Astro.props;
+---
+
+<section
+  aria-label="Filtros de casos"
+  class="rounded-2xl border border-slate-800 bg-slate-900/90 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"
+>
+  <div>
+    <label for="filtro-busqueda" class="block text-xs font-medium text-slate-400 mb-1">
+      Buscar por folio o texto
+    </label>
+    <input
+      id="filtro-busqueda"
+      type="search"
+      placeholder="Ej. ABC-123"
+      class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white placeholder-slate-500 focus:border-indigo-500 focus:outline-none"
+    />
+  </div>
+
+  <div>
+    <label for="filtro-estado" class="block text-xs font-medium text-slate-400 mb-1">
+      Estado
+    </label>
+    <select
+      id="filtro-estado"
+      class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+    >
+      <option value="todos">Todos los estados</option>
+      <option value="nuevo">Nuevo</option>
+      <option value="en_proceso">En proceso</option>
+      <option value="resuelto">Resuelto</option>
+    </select>
+  </div>
+
+  <div>
+    <label for="filtro-categoria" class="block text-xs font-medium text-slate-400 mb-1">
+      Categoría
+    </label>
+    <select
+      id="filtro-categoria"
+      class="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-white focus:border-indigo-500 focus:outline-none"
+    >
+      <option value="todas">Todas las categorías</option>
+      {categorias.map((cat) => (
+        <option value={cat}>{cat}</option>
+      ))}
+    </select>
+  </div>
+
+  <div class="flex items-end gap-2">
+    <button
+      id="filtro-solo-mios"
+      type="button"
+      data-active="false"
+      class="flex-1 rounded-xl border border-slate-700 bg-slate-950 px-3 py-2 text-xs font-medium text-slate-200 hover:border-indigo-500/60 transition cursor-pointer"
+    >
+      Mis asignados
+    </button>
+    <button
+      id="filtro-limpiar"
+      type="button"
+      class="rounded-xl border border-slate-700 bg-slate-800/70 px-3 py-2 text-xs font-medium text-slate-300 hover:bg-slate-800 transition cursor-pointer"
+    >
+      Limpiar
+    </button>
+  </div>
+</section>
