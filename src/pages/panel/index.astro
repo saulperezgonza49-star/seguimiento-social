@@ -58,6 +58,14 @@ const alertas: AlertaCaso[] = casos
 
         <div class="flex items-center gap-3">
           <CampanaAlertas alertas={alertas} />
+          <form method="POST" action="/api/orientador-logout">
+            <button
+              type="submit"
+              class="rounded-lg border border-slate-700 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800 cursor-pointer"
+            >
+              Cerrar sesión
+            </button>
+          </form>
         </div>
       </header>
 

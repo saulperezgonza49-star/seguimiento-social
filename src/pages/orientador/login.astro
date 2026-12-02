@@ -1,6 +1,10 @@
 ---
 // src/pages/orientador/login.astro
 import '../../styles/global.css';
+
+export const prerender = false;
+
+const error = Astro.url.searchParams.get('error');
 ---
 
 <!doctype html>
@@ -24,22 +28,39 @@ import '../../styles/global.css';
         </p>
       </div>
 
-      <a
-        id="entrar-btn"
-        href="/panel"
-        class="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 cursor-pointer"
-      >
-        Entrar
-      </a>
+      <form method="POST" action="/api/orientador-login" class="space-y-4">
+        <div>
+          <label for="password" class="block text-sm font-medium text-slate-300 mb-1">
+            Contraseña
+          </label>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            required
+            autocomplete="current-password"
+            class="w-full rounded-xl border border-slate-700 bg-slate-950 px-4 py-2.5 text-sm text-white focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+          />
+        </div>
+
+        {error === '1' && (
+          <p class="text-sm text-red-400" role="alert">Contraseña incorrecta.</p>
+        )}
+        {error === 'config' && (
+          <p class="text-sm text-red-400" role="alert">
+            El acceso no está configurado en el servidor.
+          </p>
+        )}
+
+        <button
+          type="submit"
+          class="block w-full rounded-xl bg-indigo-600 px-4 py-2.5 text-center text-sm font-semibold text-white transition hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/40 cursor-pointer"
+        >
+          Entrar
+        </button>
+      </form>
     </main>
 
-    <script>
-      const entrarBtn = document.getElementById('entrar-btn') as HTMLAnchorElement | null;
-      entrarBtn?.addEventListener('click', (e) => {
-        e.preventDefault();
-        entrarBtn.textContent = 'Entrando...';
-        window.location.replace('/panel');
-      });
-    </script>
+
   </body>
 </html>
