@@ -1,0 +1,22 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+}
+const { title = 'Seguimiento y Apoyo Anónimo' } = Astro.props;
+---
+
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+  </head>
+  <body class="min-h-screen bg-[#f4f6f5] text-[#1b2420] antialiased selection:bg-[#1f5c4a]/15">
+    <main class="mx-auto max-w-3xl px-4 py-8 sm:py-12">
+      <slot />
+    </main>
+  </body>
+</html>
