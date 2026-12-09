@@ -21,3 +21,18 @@ export function getSupabaseAdmin(): SupabaseClient {
     },
   });
 }
+
+// Cliente con anon key para operaciones de Auth en el servidor (login, refresh, validar token).
+export function getSupabaseAuth(): SupabaseClient {
+  if (!supabaseAnonKey) {
+    throw new Error('Falta PUBLIC_SUPABASE_ANON_KEY en las variables de entorno.');
+  }
+
+  return createClient(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      persistSession: false,
+      autoRefreshToken: false,
+      detectSessionInUrl: false,
+    },
+  });
+}

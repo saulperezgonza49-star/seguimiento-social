@@ -1,61 +1,67 @@
-// Sesión de orientadores: cookie firmada con HMAC-SHA256 (sin dependencias extra).
-export const COOKIE_SESION = 'orientador_sesion';
-export const DURACION_SESION_SEG = 60 * 60 * 8; // 8 horas
+// Sesión de orientadores con Supabase Auth (correo + contraseña).
+// Los tokens viven en cookies httpOnly; el acceso solo se concede si el usuario
+// está vinculado a una fila ACTIVA de la tabla `orientadores` (columna user_id).
+import type { AstroCookies } from 'astro';
+import { getSupabaseAdmin, getSupabaseAuth } from './supabase';
 
-const enc = new TextEncoder();
+export const COOKIE_ACCESO = 'sb-access-token';
+export const COOKIE_REFRESCO = 'sb-refresh-token';
+const DURACION_REFRESCO_SEG = 60 * 60 * 24 * 7; // 7 días
 
-function secreto(): string {
-  const s = import.meta.env.PANEL_SESSION_SECRET as string | undefined;
-  if (!s || s.length < 16) {
-    throw new Error('Falta PANEL_SESSION_SECRET (mínimo 16 caracteres).');
+type Sesion = { access_token: string; refresh_token: string; expires_in: number };
+
+export function guardarSesion(cookies: AstroCookies, s: Sesion) {
+  const base = {
+    path: '/',
+    httpOnly: true,
+    secure: import.meta.env.PROD,
+    sameSite: 'lax' as const,
+  };
+  cookies.set(COOKIE_ACCESO, s.access_token, { ...base, maxAge: s.expires_in });
+  cookies.set(COOKIE_REFRESCO, s.refresh_token, { ...base, maxAge: DURACION_REFRESCO_SEG });
+}
+
+export function borrarSesion(cookies: AstroCookies) {
+  cookies.delete(COOKIE_ACCESO, { path: '/' });
+  cookies.delete(COOKIE_REFRESCO, { path: '/' });
+}
+
+// ¿Este usuario de Auth es un orientador dado de alta y activo?
+export async function esOrientadorActivo(userId: string): Promise<boolean> {
+  const { data, error } = await getSupabaseAdmin()
+    .from('orientadores')
+    .select('id')
+    .eq('user_id', userId)
+    .eq('activo', true)
+    .maybeSingle();
+  return !error && !!data;
+}
+
+// Valida la sesión de la petición; si el token expiró, lo renueva con el refresh token.
+export async function verificarSesion(cookies: AstroCookies): Promise<boolean> {
+  const acceso = cookies.get(COOKIE_ACCESO)?.value;
+  const refresco = cookies.get(COOKIE_REFRESCO)?.value;
+  const auth = getSupabaseAuth();
+
+  let userId: string | undefined;
+
+  if (acceso) {
+    const { data } = await auth.auth.getUser(acceso);
+    userId = data.user?.id;
   }
-  return s;
-}
 
-function aHex(buf: ArrayBuffer): string {
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
+  if (!userId && refresco) {
+    const { data, error } = await auth.auth.refreshSession({ refresh_token: refresco });
+    if (!error && data.session) {
+      userId = data.session.user.id;
+      guardarSesion(cookies, {
+        access_token: data.session.access_token,
+        refresh_token: data.session.refresh_token,
+        expires_in: data.session.expires_in,
+      });
+    }
+  }
 
-async function firmar(payload: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    'raw',
-    enc.encode(secreto()),
-    { name: 'HMAC', hash: 'SHA-256' },
-    false,
-    ['sign']
-  );
-  return aHex(await crypto.subtle.sign('HMAC', key, enc.encode(payload)));
-}
-
-function iguales(a: string, b: string): boolean {
-  if (a.length !== b.length) return false;
-  let r = 0;
-  for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
-  return r === 0;
-}
-
-export async function passwordCorrecta(intento: string): Promise<boolean> {
-  const real = import.meta.env.PANEL_PASSWORD as string | undefined;
-  if (!real) throw new Error('Falta PANEL_PASSWORD.');
-  // Comparamos hashes de igual longitud para no filtrar la longitud real.
-  const [h1, h2] = await Promise.all([
-    crypto.subtle.digest('SHA-256', enc.encode(intento)),
-    crypto.subtle.digest('SHA-256', enc.encode(real)),
-  ]);
-  return iguales(aHex(h1), aHex(h2));
-}
-
-export async function crearToken(): Promise<string> {
-  const exp = Math.floor(Date.now() / 1000) + DURACION_SESION_SEG;
-  const payload = String(exp);
-  return `${payload}.${await firmar(payload)}`;
-}
-
-export async function tokenValido(token: string | undefined): Promise<boolean> {
-  if (!token) return false;
-  const [payload, firma] = token.split('.');
-  if (!payload || !firma) return false;
-  const exp = Number(payload);
-  if (!Number.isFinite(exp) || exp < Math.floor(Date.now() / 1000)) return false;
-  return iguales(firma, await firmar(payload));
+  if (!userId) return false;
+  return esOrientadorActivo(userId);
 }

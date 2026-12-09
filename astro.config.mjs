@@ -7,5 +7,7 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()],
   },
-  adapter: netlify(),
+  adapter: netlify({
+  devFeatures: { environmentVariables: false, images: true, edgeFunctions: false },
+}),
 });

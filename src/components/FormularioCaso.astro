@@ -24,6 +24,20 @@ const categorias = [
       </select>
     </div>
 
+    <div id="campo-asunto" class="hidden">
+      <label for="asunto" class={etiqueta}>
+        Asunto <span class="text-[#9b1c1c]">*</span>
+      </label>
+      <input
+        id="asunto"
+        name="asunto"
+        type="text"
+        maxlength="120"
+        placeholder="Escribe el asunto en pocas palabras"
+        class={campo}
+      />
+    </div>
+
     <div>
       <label for="mensaje" class={etiqueta}>
         Mensaje <span class="text-[#9b1c1c]">*</span>
@@ -44,15 +58,11 @@ const categorias = [
 
     <div>
       <label for="orientador_id" class={etiqueta}>
-        ID de orientador <span class="font-normal text-[#55635c]">(opcional)</span>
+        Orientador <span class="font-normal text-[#55635c]">(opcional)</span>
       </label>
-      <input
-        id="orientador_id"
-        name="orientador_id"
-        type="text"
-        placeholder="Déjalo vacío si no deseas asignar a alguien en particular"
-        class={campo}
-      />
+      <select id="orientador_id" name="orientador_id" class={campo}>
+        <option value="">Sin asignar (cualquier orientador)</option>
+      </select>
       <p class="mt-1 text-xs text-[#55635c]">
         Si no eliges un orientador, el caso quedará disponible para atención.
       </p>

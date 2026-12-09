@@ -1,9 +1,9 @@
 import { defineMiddleware } from 'astro:middleware';
-import { COOKIE_SESION, tokenValido } from './lib/sesion';
+import { verificarSesion } from './lib/sesion';
 
 // Rutas que solo puede usar un orientador con sesión.
 const esRutaProtegida = (p: string) =>
-  p === '/panel' || p.startsWith('/panel/') || p === '/api/responder';
+  p === '/panel' || p.startsWith('/panel/') || p === '/api/responder' || p === '/api/mensajes';
 
 export const onRequest = defineMiddleware(async (context, next) => {
   const { pathname } = context.url;
@@ -11,9 +11,9 @@ export const onRequest = defineMiddleware(async (context, next) => {
 
   let valido = false;
   try {
-    valido = await tokenValido(context.cookies.get(COOKIE_SESION)?.value);
+    valido = await verificarSesion(context.cookies);
   } catch {
-    valido = false; // configuración incompleta => se niega el acceso
+    valido = false; // configuración incompleta o Supabase caído => se niega el acceso
   }
 
   if (valido) {

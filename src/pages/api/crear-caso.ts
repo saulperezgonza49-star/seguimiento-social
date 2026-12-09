@@ -9,6 +9,7 @@ export const POST: APIRoute = async ({ request }) => {
     const body = await request.json();
     const categoria = String(body.categoria ?? '').trim();
     const mensaje = String(body.mensaje ?? '').trim();
+    const asunto = String(body.asunto ?? '').trim();
     const orientadorId = body.orientador_id ? String(body.orientador_id).trim() : null;
 
     if (!categoria || !mensaje) {
@@ -25,7 +26,36 @@ export const POST: APIRoute = async ({ request }) => {
       );
     }
 
+    // Con la categoría "otro" el asunto es obligatorio; se guarda al inicio del mensaje.
+    if (categoria === 'otro') {
+      if (!asunto || asunto.length > 120) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'Escribe un asunto (máximo 120 caracteres).' }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+    const contenido = categoria === 'otro' ? `Asunto: ${asunto}\n\n${mensaje}` : mensaje;
+
     const supabaseAdmin = getSupabaseAdmin();
+
+    // Si el alumno eligió orientador, debe existir y estar activo.
+    if (orientadorId) {
+      const { data: orientador } = await supabaseAdmin
+        .from('orientadores')
+        .select('id')
+        .eq('id', orientadorId)
+        .eq('activo', true)
+        .maybeSingle();
+
+      if (!orientador) {
+        return new Response(
+          JSON.stringify({ ok: false, error: 'El orientador seleccionado no es válido.' }),
+          { status: 400, headers: { 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     let codigo = generarCodigoSeguimiento();
 
     // Garantizar que el código sea único en caso de colisión
@@ -66,7 +96,7 @@ export const POST: APIRoute = async ({ request }) => {
     const { error: errorMensaje } = await supabaseAdmin.from('mensajes').insert({
       caso_id: casoCreado.id,
       remitente: 'alumno',
-      contenido: mensaje,
+      contenido,
     });
 
     if (errorMensaje) {

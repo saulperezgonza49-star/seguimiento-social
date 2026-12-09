@@ -164,8 +164,6 @@ const alertas: AlertaCaso[] = casos
     </div>
 
     <script>
-      import { supabase } from '../../lib/supabase';
-
       let casoActivoId: string | null = null;
       const cacheMensajes = new Map<string, string>();
 
@@ -351,11 +349,16 @@ const alertas: AlertaCaso[] = casos
           modalMensajes.innerHTML = '<p class="text-xs text-slate-400">Cargando mensajes...</p>';
         }
 
-        const { data: mensajes, error } = await supabase
-          .from('mensajes')
-          .select('id, remitente, contenido, created_at')
-          .eq('caso_id', casoId)
-          .order('created_at', { ascending: true });
+        let mensajes: { remitente: string; contenido: string; created_at: string }[] = [];
+        let error = false;
+        try {
+          const res = await fetch(`/api/mensajes?caso_id=${encodeURIComponent(casoId)}`);
+          const data = await res.json();
+          if (res.ok && data.ok) mensajes = data.mensajes;
+          else error = true;
+        } catch {
+          error = true;
+        }
 
         if (casoActivoId !== casoId) return;
 
@@ -366,7 +369,7 @@ const alertas: AlertaCaso[] = casos
           return;
         }
 
-        const html = renderMensajesHtml(mensajes ?? []);
+        const html = renderMensajesHtml(mensajes);
         cacheMensajes.set(casoId, html);
         modalMensajes.innerHTML = html;
         modalMensajes.scrollTop = modalMensajes.scrollHeight;
