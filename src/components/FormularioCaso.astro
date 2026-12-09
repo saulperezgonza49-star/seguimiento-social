@@ -1,26 +1,31 @@
 ---
-import { campo, etiqueta, btnPrimario } from './estilos';
-import Alerta from './Alerta.astro';
-import CodigoGenerado from './CodigoGenerado.astro';
+import { campo, etiqueta, btnPrimario } from "./estilos";
+import Alerta from "./Alerta.astro";
+import CodigoGenerado from "./CodigoGenerado.astro";
 
 const categorias = [
-  { valor: 'apoyo_emocional', texto: 'Apoyo emocional' },
-  { valor: 'riesgo_suicida', texto: 'Situación de riesgo / crisis' },
-  { valor: 'convivencia_escolar', texto: 'Convivencia escolar o acoso' },
-  { valor: 'situacion_familiar', texto: 'Situación familiar' },
-  { valor: 'otro', texto: 'Otro' },
+  { valor: "apoyo_emocional", texto: "Apoyo emocional" },
+  { valor: "riesgo_suicida", texto: "Situación de riesgo / crisis" },
+  { valor: "convivencia_escolar", texto: "Convivencia escolar o acoso" },
+  { valor: "situacion_familiar", texto: "Situación familiar" },
+  { valor: "otro", texto: "Otro" },
 ];
 ---
 
-<section id="panel-crear" class="rounded-2xl border border-[#d7dfdb] bg-white p-5 shadow-xs sm:p-7">
+<section
+  id="panel-crear"
+  class="rounded-2xl border border-[#d7dfdb] bg-white p-5 shadow-xs sm:p-7"
+>
   <form id="form-crear-caso" class="space-y-5">
     <div>
       <label for="categoria" class={etiqueta}>
-        Categoría <span class="text-[#9b1c1c]">*</span>
+        Asunto <span class="text-[#9b1c1c]">*</span>
       </label>
       <select id="categoria" name="categoria" required class={campo}>
-        <option value="">Selecciona una categoría</option>
-        {categorias.map((c) => <option value={c.valor}>{c.texto}</option>)}
+        <option value="">Selecciona un asunto</option>
+        {categorias.map((c) => (
+          <option value={c.valor}>{c.texto}</option>
+        ))}
       </select>
     </div>
 
@@ -51,8 +56,12 @@ const categorias = [
         class={`${campo} min-h-36 resize-y leading-relaxed`}
       ></textarea>
       <div class="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#55635c]">
-        <span>No necesitas incluir datos personales si prefieres mantenerlo anónimo.</span>
-        <span id="char-count" class="font-medium tabular-nums">0 / 3000</span>
+        <span>
+          No necesitas incluir datos personales si prefieres mantenerlo anónimo.
+        </span>
+        <span id="char-count" class="font-medium tabular-nums">
+          0 / 3000
+        </span>
       </div>
     </div>
 
@@ -68,7 +77,11 @@ const categorias = [
       </p>
     </div>
 
-    <button id="btn-enviar-caso" type="submit" class={`${btnPrimario} inline-flex w-full items-center justify-center px-5 py-3 text-sm sm:w-auto sm:text-base`}>
+    <button
+      id="btn-enviar-caso"
+      type="submit"
+      class={`${btnPrimario} inline-flex w-full items-center justify-center px-5 py-3 text-sm sm:w-auto sm:text-base`}
+    >
       Enviar reporte
     </button>
   </form>
